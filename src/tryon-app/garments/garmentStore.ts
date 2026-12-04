@@ -39,18 +39,26 @@ function loadImageToCanvas(dataUrl: string): Promise<HTMLCanvasElement | null> {
       resolve(null);
       return;
     }
-    const timer = setTimeout(() => resolve(null), 800);
+    const timer = setTimeout(() => resolve(null), 2000);
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       clearTimeout(timer);
       try {
+        let w = img.naturalWidth || img.width || 400;
+        let h = img.naturalHeight || img.height || 400;
+        const maxDim = 900;
+        if (w > maxDim || h > maxDim) {
+          const s = maxDim / Math.max(w, h);
+          w = Math.max(1, Math.round(w * s));
+          h = Math.max(1, Math.round(h * s));
+        }
         const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth || img.width || 400;
-        canvas.height = img.naturalHeight || img.height || 400;
-        const ctx = canvas.getContext('2d');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (ctx) {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, w, h);
           resolve(canvas);
           return;
         }
@@ -135,49 +143,79 @@ export const useGarmentStore = create<GarmentStoreState>((set, get) => ({
       // Multi-modal category classification
       let predictedCategory = opts.category;
       let confidence = opts.confidence ?? 0.9;
+      let precomputedLandmarks: Array<{ x: number; y: number; z: number }> | null = null;
 
       if (!predictedCategory) {
         const textHints = `${opts.brand || ''} ${opts.title || ''} ${opts.categoryHint || ''}`.trim();
-        const canvas = await loadImageToCanvas(dataUrl);
+        let canvas = await loadImageToCanvas(dataUrl);
+
+        // If external http image failed CORS on web outside extension, try backend proxy
+        if (!canvas && dataUrl.startsWith('http')) {
+          try {
+            const proxyUrl = `http://localhost:3001/api/v1/catalog/proxy-image?url=${encodeURIComponent(dataUrl)}`;
+            const proxyCanvas = await loadImageToCanvas(proxyUrl);
+            if (proxyCanvas) {
+              dataUrl = proxyUrl;
+              canvas = proxyCanvas;
+            }
+          } catch {
+            // proxy unavailable
+          }
+        }
 
         if (canvas) {
+          // Run static face detection once if image isn't flat-lay wide eyewear
+          try {
+            precomputedLandmarks = await visionManager.detectFaceOnStaticImage(canvas);
+          } catch {
+            // face detection skipped
+          }
+
+          const hasModelFace = Boolean(precomputedLandmarks && precomputedLandmarks.length >= 468);
+
           // Zero-shot visual silhouette & foreground bounding box classifier
-          const classification = classifyImageVisually(canvas, textHints, opts.imageUrl);
+          const classification = classifyImageVisually(canvas, textHints, opts.imageUrl, hasModelFace);
           predictedCategory = classification.category;
           confidence = classification.confidence;
 
-          // Check if a human model face is wearing glasses in the image
-          try {
-            const faceLandmarks = await visionManager.detectFaceOnStaticImage(canvas);
-            if (faceLandmarks && faceLandmarks.length >= 468) {
-              const leftEye = faceLandmarks[33];
-              const rightEye = faceLandmarks[263];
+          // Only verify dark sunglasses lenses on a model portrait if text hints didn't already classify clothing
+          if (hasModelFace && precomputedLandmarks && classification.source !== 'multimodal') {
+            try {
+              const leftEye = precomputedLandmarks[33];
+              const rightEye = precomputedLandmarks[263];
+              const cheek = precomputedLandmarks[205] || precomputedLandmarks[50];
               const eyeSpan = Math.hypot((rightEye.x - leftEye.x) * canvas.width, (rightEye.y - leftEye.y) * canvas.height);
 
-              if (eyeSpan > 15) {
-                const ctx = canvas.getContext('2d');
+              if (eyeSpan > 15 && cheek) {
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 if (ctx) {
-                  const leftData = ctx.getImageData(
-                    Math.max(0, Math.round(leftEye.x * canvas.width - eyeSpan * 0.15)),
-                    Math.max(0, Math.round(leftEye.y * canvas.height - eyeSpan * 0.15)),
-                    Math.max(2, Math.round(eyeSpan * 0.3)),
-                    Math.max(2, Math.round(eyeSpan * 0.3))
-                  );
-                  let avgEyeB = 0;
-                  for (let i = 0; i < leftData.data.length; i += 4) {
-                    avgEyeB += (leftData.data[i] + leftData.data[i + 1] + leftData.data[i + 2]) / 3;
-                  }
-                  avgEyeB /= Math.max(1, leftData.data.length / 4);
+                  const sampleBoxBrightness = (nx: number, ny: number, size: number) => {
+                    const bx = Math.max(0, Math.min(canvas!.width - 2, Math.round(nx * canvas!.width - size / 2)));
+                    const by = Math.max(0, Math.min(canvas!.height - 2, Math.round(ny * canvas!.height - size / 2)));
+                    const bw = Math.max(2, Math.min(canvas!.width - bx, Math.round(size)));
+                    const bh = Math.max(2, Math.min(canvas!.height - by, Math.round(size)));
+                    const d = ctx.getImageData(bx, by, bw, bh).data;
+                    let total = 0;
+                    for (let i = 0; i < d.length; i += 4) {
+                      total += (d[i] + d[i + 1] + d[i + 2]) / 3;
+                    }
+                    return total / Math.max(1, d.length / 4);
+                  };
 
-                  if (avgEyeB < 140) {
+                  const leftEyeB = sampleBoxBrightness(leftEye.x, leftEye.y, eyeSpan * 0.25);
+                  const rightEyeB = sampleBoxBrightness(rightEye.x, rightEye.y, eyeSpan * 0.25);
+                  const cheekB = sampleBoxBrightness(cheek.x, cheek.y, eyeSpan * 0.25);
+                  const avgEyeB = (leftEyeB + rightEyeB) / 2;
+
+                  if (avgEyeB < 95 && cheekB - avgEyeB > 50) {
                     predictedCategory = 'sunglasses/eyeglasses';
-                    confidence = 0.98;
+                    confidence = 0.96;
                   }
                 }
               }
+            } catch {
+              // eye brightness analysis skipped
             }
-          } catch {
-            // face landmark analysis skipped
           }
         } else {
           // Fallback when canvas context is unavailable
@@ -200,7 +238,7 @@ export const useGarmentStore = create<GarmentStoreState>((set, get) => ({
       // Run on-device background removal & model-wearer isolation
       let processedImageUrl = dataUrl;
       try {
-        processedImageUrl = await removeBackgroundClient(dataUrl, predictedCategory);
+        processedImageUrl = await removeBackgroundClient(dataUrl, predictedCategory, precomputedLandmarks);
       } catch (bgErr) {
         console.warn('[Stylera GarmentStore] Background removal skipped:', bgErr);
       }

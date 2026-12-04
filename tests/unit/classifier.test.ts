@@ -130,4 +130,36 @@ describe('Zero-Shot Garment Classifier Tests', () => {
       expect(visualRes.confidence).toBeGreaterThanOrEqual(0.90);
     }
   });
+
+  it('should classify side-profile horizontal sneaker with bottom sole as footwear rather than sunglasses', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 100;
+    canvas.height = 100;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 100, 100);
+      // Draw bottom-heavy shoe silhouette (16w x 80w wide, bottom sole row 58..66 full width)
+      ctx.fillStyle = '#1e40af';
+      ctx.fillRect(10, 40, 26, 26); // heel/collar on left
+      ctx.fillRect(10, 54, 80, 14); // continuous bottom sole & forefoot
+      const res = classifyImageVisually(canvas);
+      expect(res.category).toBe('shoes/sneakers/heels/sandals');
+    }
+  });
+
+  it('should classify portrait model wearing top as t-shirt rather than pants', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 80;
+    canvas.height = 120;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#f5f5f5';
+      ctx.fillRect(0, 0, 80, 120);
+      ctx.fillStyle = '#cc2233';
+      ctx.fillRect(15, 45, 50, 65);
+      const res = classifyImageVisually(canvas, '', '', true);
+      expect(res.category).toBe('t-shirt');
+    }
+  });
 });

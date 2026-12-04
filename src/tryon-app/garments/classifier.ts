@@ -289,6 +289,10 @@ export interface ObjectBoundingBox {
   foregroundPixelCount: number;
   totalPixelCount: number;
   fillRatio: number;
+  bgR?: number;
+  bgG?: number;
+  bgB?: number;
+  isBgTransparent?: boolean;
 }
 
 /**
@@ -298,7 +302,7 @@ export interface ObjectBoundingBox {
 export function extractObjectBoundingBox(canvas: HTMLCanvasElement): ObjectBoundingBox {
   const w = canvas.width;
   const h = canvas.height;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx || w === 0 || h === 0) {
     return {
       minX: 0,
@@ -323,7 +327,7 @@ export function extractObjectBoundingBox(canvas: HTMLCanvasElement): ObjectBound
     const smallCanvas = document.createElement('canvas');
     smallCanvas.width = Math.max(1, Math.round(w * scale));
     smallCanvas.height = Math.max(1, Math.round(h * scale));
-    const sCtx = smallCanvas.getContext('2d');
+    const sCtx = smallCanvas.getContext('2d', { willReadFrequently: true });
     if (sCtx) {
       sCtx.drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
       srcCanvas = smallCanvas;
@@ -332,7 +336,7 @@ export function extractObjectBoundingBox(canvas: HTMLCanvasElement): ObjectBound
 
   const sw = srcCanvas.width;
   const sh = srcCanvas.height;
-  const sCtx = srcCanvas.getContext('2d');
+  const sCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
   if (!sCtx) {
     return {
       minX: 0,
@@ -423,6 +427,10 @@ export function extractObjectBoundingBox(canvas: HTMLCanvasElement): ObjectBound
       foregroundPixelCount: fgPixels,
       totalPixelCount: w * h,
       fillRatio: 1,
+      bgR,
+      bgG,
+      bgB,
+      isBgTransparent,
     };
   }
 
@@ -447,11 +455,15 @@ export function extractObjectBoundingBox(canvas: HTMLCanvasElement): ObjectBound
     foregroundPixelCount: fgPixels,
     totalPixelCount: sw * sh,
     fillRatio: fgPixels / (sw * sh),
+    bgR,
+    bgG,
+    bgB,
+    isBgTransparent,
   };
 }
 
 /**
- * Analyzes silhouette profile to detect dual lenses (eyewear), shoe sole, leg split (pants)
+ * Analyzes silhouette profile to detect dual lenses (eyewear), shoe sole, leg split (pants), or portrait torso
  */
 export function analyzeForegroundGeometry(
   canvas: HTMLCanvasElement,
@@ -460,38 +472,74 @@ export function analyzeForegroundGeometry(
   isEyewearDualLens: boolean;
   isPantsLegSplit: boolean;
   isFootwearSole: boolean;
+  isPortraitUpperBody: boolean;
 } {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx || bbox.width < 10 || bbox.height < 10) {
-    return { isEyewearDualLens: false, isPantsLegSplit: false, isFootwearSole: false };
+    return {
+      isEyewearDualLens: false,
+      isPantsLegSplit: false,
+      isFootwearSole: false,
+      isPortraitUpperBody: false,
+    };
   }
 
   const { minX, minY, width, height } = bbox;
+  const bgR = bbox.bgR ?? 255;
+  const bgG = bbox.bgG ?? 255;
+  const bgB = bbox.bgB ?? 255;
+  const isBgTransparent = bbox.isBgTransparent ?? false;
   const gridW = 40;
   const gridH = 40;
 
   const smallCanvas = document.createElement('canvas');
   smallCanvas.width = gridW;
   smallCanvas.height = gridH;
-  const sCtx = smallCanvas.getContext('2d');
-  if (!sCtx) return { isEyewearDualLens: false, isPantsLegSplit: false, isFootwearSole: false };
+  const sCtx = smallCanvas.getContext('2d', { willReadFrequently: true });
+  if (!sCtx) {
+    return {
+      isEyewearDualLens: false,
+      isPantsLegSplit: false,
+      isFootwearSole: false,
+      isPortraitUpperBody: false,
+    };
+  }
 
   sCtx.drawImage(canvas, minX, minY, width, height, 0, 0, gridW, gridH);
   const imgData = sCtx.getImageData(0, 0, gridW, gridH);
   const data = imgData.data;
 
+  const isPixelFg = (idx: number): boolean => {
+    const a = data[idx + 3];
+    if (isBgTransparent) return a > 35;
+    const diff = Math.abs(data[idx] - bgR) + Math.abs(data[idx + 1] - bgG) + Math.abs(data[idx + 2] - bgB);
+    return a > 40 && diff > 24;
+  };
+
   // Compute column density and row density
   const colDensity = new Float32Array(gridW);
   const rowDensity = new Float32Array(gridH);
+  let upperSkinPixels = 0;
+  let upperFgPixels = 0;
 
   for (let y = 0; y < gridH; y++) {
     for (let x = 0; x < gridW; x++) {
       const idx = (y * gridW + x) * 4;
-      const alpha = data[idx + 3];
-      const diff = 765 - (data[idx] + data[idx + 1] + data[idx + 2]);
-      if (alpha > 40 && diff > 30) {
+      if (isPixelFg(idx)) {
         colDensity[x]++;
         rowDensity[y]++;
+
+        if (y < 16) {
+          upperFgPixels++;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          if (cb >= 72 && cb <= 134 && cr >= 130 && cr <= 178 && r > g && g >= b) {
+            upperSkinPixels++;
+          }
+        }
       }
     }
   }
@@ -510,8 +558,7 @@ export function analyzeForegroundGeometry(
   centerBridgeDensity /= 7;
   rightLensDensity /= 11;
 
-  // Eyewear has a distinct bridge dip in the center (center density is <= 70% of lens density)
-  // and aspect ratio is wide (>= 1.40)
+  // Eyewear has a distinct bridge dip in the center (center density is <= 72% of lens density)
   const isEyewearDualLens =
     bbox.aspectRatio >= 1.40 &&
     leftLensDensity > 5 &&
@@ -520,14 +567,13 @@ export function analyzeForegroundGeometry(
 
   // 2. Pants Leg-Split Check:
   let legSplitDetected = false;
-  if (bbox.aspectRatio <= 0.75) {
+  if (bbox.aspectRatio <= 0.78) {
     let splitRows = 0;
     for (let y = 22; y <= 36; y++) {
       let centerColEmpty = true;
       for (let x = 17; x <= 23; x++) {
         const idx = (y * gridW + x) * 4;
-        const diff = 765 - (data[idx] + data[idx + 1] + data[idx + 2]);
-        if (data[idx + 3] > 40 && diff > 30) {
+        if (isPixelFg(idx)) {
           centerColEmpty = false;
           break;
         }
@@ -538,18 +584,34 @@ export function analyzeForegroundGeometry(
   }
 
   // 3. Footwear Sole Check:
+  // Wide profile with continuous dense horizontal sole across the bottom AND bottom-heavy mass
   let footwearSole = false;
-  if (bbox.aspectRatio >= 1.15 && bbox.aspectRatio <= 2.20) {
+  if (bbox.aspectRatio >= 1.15 && bbox.aspectRatio <= 2.90 && !isEyewearDualLens) {
     let bottomDensity = 0;
-    for (let y = 32; y < gridH; y++) bottomDensity += rowDensity[y];
-    bottomDensity /= (gridH - 32);
-    footwearSole = bottomDensity > gridW * 0.55;
+    let topDensity = 0;
+    for (let y = 30; y < gridH; y++) bottomDensity += rowDensity[y];
+    for (let y = 0; y < 12; y++) topDensity += rowDensity[y];
+    bottomDensity /= (gridH - 30);
+    topDensity /= 12;
+    footwearSole = bottomDensity > gridW * 0.55 && bottomDensity > topDensity * 1.15;
   }
+
+  // 4. Portrait Upper Body Check:
+  // Model wearing t-shirt/top/hoodie: skin pixels detected in upper region + solid torso (no leg split)
+  let bottomTorsoWidth = 0;
+  for (let y = 24; y < 38; y++) bottomTorsoWidth += rowDensity[y];
+  bottomTorsoWidth /= 14;
+  const isPortraitUpperBody =
+    !legSplitDetected &&
+    upperFgPixels > 20 &&
+    (upperSkinPixels / upperFgPixels >= 0.12) &&
+    bottomTorsoWidth > gridW * 0.35;
 
   return {
     isEyewearDualLens,
     isPantsLegSplit: legSplitDetected,
     isFootwearSole: footwearSole,
+    isPortraitUpperBody,
   };
 }
 
@@ -621,7 +683,8 @@ export function classifyFromImageAspect(aspectRatio: number, textHints = ''): Cl
 export function classifyImageVisually(
   canvas: HTMLCanvasElement,
   textHints?: string,
-  url?: string
+  url?: string,
+  hasModelFace = false
 ): ClassificationResult {
   // 1. Check text & URL tokens first
   const urlTokens = url ? extractTokensFromUrl(url) : '';
@@ -640,8 +703,21 @@ export function classifyImageVisually(
   const bbox = extractObjectBoundingBox(canvas);
   const geo = analyzeForegroundGeometry(canvas, bbox);
 
-  // 3. Dual-lens eyewear detection (highest precision for sunglasses/eyeglasses)
-  if (geo.isEyewearDualLens || bbox.aspectRatio >= 1.45) {
+  // 3. Footwear sole detection (must check before wide aspect ratio fallback so side-profile sneakers don't match eyewear)
+  if (
+    geo.isFootwearSole ||
+    (bbox.aspectRatio >= 1.25 && bbox.aspectRatio <= 2.65 && /shoe|foot|sneaker|heel|boot|sandal/i.test(combinedText))
+  ) {
+    return {
+      category: 'shoes/sneakers/heels/sandals',
+      confidence: geo.isFootwearSole ? 0.94 : 0.85,
+      allScores: { 'shoes/sneakers/heels/sandals': 30 },
+      source: 'aspect_ratio',
+    };
+  }
+
+  // 4. Dual-lens eyewear detection (highest precision for sunglasses/eyeglasses)
+  if (geo.isEyewearDualLens || (bbox.aspectRatio >= 1.75 && !geo.isFootwearSole)) {
     return {
       category: 'sunglasses/eyeglasses',
       confidence: geo.isEyewearDualLens ? 0.98 : 0.92,
@@ -650,8 +726,20 @@ export function classifyImageVisually(
     };
   }
 
-  // 4. Pants leg-split detection
-  if (geo.isPantsLegSplit || bbox.aspectRatio <= 0.60) {
+  // 5. Portrait model wearing upper-body garment (avoid misclassifying tall portrait photos as pants)
+  if (!geo.isPantsLegSplit && (hasModelFace || geo.isPortraitUpperBody)) {
+    const isDress = /dress|gown|maxi|saree/i.test(combinedText);
+    const cat: GarmentCategory = isDress ? 'dress' : 't-shirt';
+    return {
+      category: cat,
+      confidence: 0.86,
+      allScores: { [cat]: 26 },
+      source: 'aspect_ratio',
+    };
+  }
+
+  // 6. Pants leg-split detection
+  if (geo.isPantsLegSplit || (bbox.aspectRatio <= 0.60 && !geo.isPortraitUpperBody && !hasModelFace)) {
     return {
       category: 'jeans/trousers/pants',
       confidence: geo.isPantsLegSplit ? 0.95 : 0.88,
@@ -660,17 +748,7 @@ export function classifyImageVisually(
     };
   }
 
-  // 5. Footwear sole detection
-  if (geo.isFootwearSole || (bbox.aspectRatio >= 1.25 && bbox.aspectRatio <= 1.85 && /shoe|foot|sneaker|heel/i.test(combinedText))) {
-    return {
-      category: 'shoes/sneakers/heels/sandals',
-      confidence: geo.isFootwearSole ? 0.92 : 0.85,
-      allScores: { 'shoes/sneakers/heels/sandals': 28 },
-      source: 'aspect_ratio',
-    };
-  }
-
-  // 6. Secondary text check
+  // 7. Secondary text check
   if (combinedText.length > 0) {
     const textResult = classifyGarment(combinedText);
     if ((textResult.allScores[textResult.category] || 0) > 0) {
@@ -678,7 +756,7 @@ export function classifyImageVisually(
     }
   }
 
-  // 7. General aspect ratio fallbacks
+  // 8. General aspect ratio fallbacks
   const aspectResult = classifyFromImageAspect(bbox.aspectRatio, combinedText);
   if (aspectResult) {
     return aspectResult;
