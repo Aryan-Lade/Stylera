@@ -31,6 +31,8 @@ export class OverlayRenderer {
   private textureLoader = new THREE.TextureLoader();
   private garmentMeshes = new Map<string, THREE.Mesh>();
   private garmentTextures = new Map<string, THREE.Texture>();
+  private itemCategories = new Map<string, string>();
+  private itemImageUrls = new Map<string, string>();
   private lightingEstimator = new LightingEstimator();
   private occlusionManager: OcclusionManager;
   private lastPoseTime = 0;
@@ -76,6 +78,68 @@ export class OverlayRenderer {
     this.renderer.setSize(width, height, false);
   }
 
+  private removeMeshByKey(key: string) {
+    const mesh = this.garmentMeshes.get(key);
+    if (mesh) {
+      this.scene.remove(mesh);
+      mesh.geometry.dispose();
+      if (Array.isArray(mesh.material)) {
+        mesh.material.forEach((m) => m.dispose());
+      } else {
+        mesh.material.dispose();
+      }
+      this.garmentMeshes.delete(key);
+    }
+  }
+
+  private removeItemMeshes(baseId: string) {
+    for (const suffix of ['', '-left', '-right', '-ear-l', '-ear-r']) {
+      this.removeMeshByKey(`${baseId}${suffix}`);
+    }
+    const tex = this.garmentTextures.get(baseId);
+    if (tex) {
+      tex.dispose();
+      this.garmentTextures.delete(baseId);
+    }
+    this.itemCategories.delete(baseId);
+    this.itemImageUrls.delete(baseId);
+  }
+
+  private loadItemTexture(
+    itemId: string,
+    imageUrl: string,
+    materials: THREE.MeshBasicMaterial[]
+  ) {
+    // Keep invisible until texture finishes loading so user never sees a blank white rectangle
+    materials.forEach((m) => {
+      m.opacity = 0;
+      m.needsUpdate = true;
+    });
+
+    this.textureLoader.load(
+      imageUrl,
+      (texture) => {
+        texture.generateMipmaps = false;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        materials.forEach((m) => {
+          m.map = texture;
+          m.opacity = 1;
+          m.needsUpdate = true;
+        });
+        this.garmentTextures.set(itemId, texture);
+      },
+      undefined,
+      (err) => {
+        console.warn('[Stylera Render] Failed to load garment texture:', imageUrl, err);
+        materials.forEach((m) => {
+          m.opacity = 0;
+          m.needsUpdate = true;
+        });
+      }
+    );
+  }
+
   public render(
     detection: VisionDetectionResults,
     items: GarmentItem[],
@@ -96,23 +160,12 @@ export class OverlayRenderer {
     // Update hand occluders
     this.occlusionManager.updateHandOcclusion(poseLandmarks, this.viewportWidth, this.viewportHeight);
 
-    // Track active item IDs to clean up removed items
+    // Track active item IDs to clean up removed items (including paired shoe & earring sub-meshes)
     const activeIds = new Set(items.map((i) => i.id));
-    for (const [id, mesh] of this.garmentMeshes.entries()) {
-      if (!activeIds.has(id) && !id.includes('-left') && !id.includes('-right') && !id.includes('-ear-')) {
-        this.scene.remove(mesh);
-        mesh.geometry.dispose();
-        if (Array.isArray(mesh.material)) {
-          mesh.material.forEach((m) => m.dispose());
-        } else {
-          mesh.material.dispose();
-        }
-        this.garmentMeshes.delete(id);
-        const tex = this.garmentTextures.get(id);
-        if (tex) {
-          tex.dispose();
-          this.garmentTextures.delete(id);
-        }
+    for (const [id] of Array.from(this.garmentMeshes.entries())) {
+      const baseId = id.replace(/-(left|right|ear-l|ear-r)$/, '');
+      if (!activeIds.has(baseId)) {
+        this.removeItemMeshes(baseId);
       }
     }
 
@@ -122,17 +175,32 @@ export class OverlayRenderer {
 
     // Process each active garment
     for (const item of items) {
+      const currentImageUrl = item.processedImageUrl || item.sourceUrl;
+      const prevCategory = this.itemCategories.get(item.id);
+      const prevImageUrl = this.itemImageUrls.get(item.id);
+
+      // Rebuild mesh if user switched garment category or applied a crop
+      if ((prevCategory && prevCategory !== item.category) || (prevImageUrl && prevImageUrl !== currentImageUrl)) {
+        this.removeItemMeshes(item.id);
+      }
+      this.itemCategories.set(item.id, item.category);
+      this.itemImageUrls.set(item.id, currentImageUrl);
+
       if (!item.visible) {
-        const mesh = this.garmentMeshes.get(item.id);
-        if (mesh) mesh.visible = false;
+        for (const suffix of ['', '-left', '-right', '-ear-l', '-ear-r']) {
+          const m = this.garmentMeshes.get(`${item.id}${suffix}`);
+          if (m) m.visible = false;
+        }
         continue;
       }
 
       // Preserve original texture colors with subtle ambient response (clamped to prevent washout)
-      const mesh = this.garmentMeshes.get(item.id);
-      if (mesh && mesh.material instanceof THREE.MeshBasicMaterial) {
-        const safeBrightness = Math.min(1.05, Math.max(0.9, lighting.brightness));
-        mesh.material.color.setRGB(1.0, 1.0, 1.0).multiplyScalar(safeBrightness);
+      for (const suffix of ['', '-left', '-right', '-ear-l', '-ear-r']) {
+        const mesh = this.garmentMeshes.get(`${item.id}${suffix}`);
+        if (mesh && mesh.material instanceof THREE.MeshBasicMaterial) {
+          const safeBrightness = Math.min(1.05, Math.max(0.9, lighting.brightness));
+          mesh.material.color.setRGB(1.0, 1.0, 1.0).multiplyScalar(safeBrightness);
+        }
       }
 
       const anchorConfig = CATEGORY_ANCHORS[item.category] || CATEGORY_ANCHORS['t-shirt'];
@@ -195,14 +263,7 @@ export class OverlayRenderer {
       this.garmentMeshes.set(item.id, mesh);
 
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (mesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (mesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [material]);
     }
 
     if (!faceLandmarks) {
@@ -277,14 +338,7 @@ export class OverlayRenderer {
       this.garmentMeshes.set(item.id, mesh);
 
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (mesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (mesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [material]);
     }
 
     if (!poseLandmarks) {
@@ -345,17 +399,10 @@ export class OverlayRenderer {
       this.garmentMeshes.set(leftId, leftMesh);
       this.garmentMeshes.set(rightId, rightMesh);
 
+      const leftMat = leftMesh.material as THREE.MeshBasicMaterial;
+      const rightMat = rightMesh.material as THREE.MeshBasicMaterial;
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (leftMesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (rightMesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (leftMesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        (rightMesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [leftMat, rightMat]);
     }
 
     if (!poseLandmarks) {
@@ -413,14 +460,7 @@ export class OverlayRenderer {
       this.garmentMeshes.set(item.id, mesh);
 
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (mesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (mesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [material]);
     }
 
     if (!poseLandmarks) {
@@ -469,14 +509,7 @@ export class OverlayRenderer {
       this.garmentMeshes.set(item.id, mesh);
 
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (mesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (mesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [material]);
     }
 
     if (!poseLandmarks) {
@@ -531,17 +564,10 @@ export class OverlayRenderer {
       this.garmentMeshes.set(leftId, leftMesh);
       this.garmentMeshes.set(rightId, rightMesh);
 
+      const leftMat = leftMesh.material as THREE.MeshBasicMaterial;
+      const rightMat = rightMesh.material as THREE.MeshBasicMaterial;
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (leftMesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (rightMesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (leftMesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        (rightMesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [leftMat, rightMat]);
     }
 
     if (!faceLandmarks) {
@@ -610,14 +636,7 @@ export class OverlayRenderer {
 
       // Load texture
       const imageUrl = item.processedImageUrl || item.sourceUrl;
-      this.textureLoader.load(imageUrl, (texture) => {
-        texture.generateMipmaps = false;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        (mesh!.material as THREE.MeshBasicMaterial).map = texture;
-        (mesh!.material as THREE.MeshBasicMaterial).needsUpdate = true;
-        this.garmentTextures.set(item.id, texture);
-      });
+      this.loadItemTexture(item.id, imageUrl, [material]);
     }
 
     // If pose is not tracked, handle graceful fade or static center fallback

@@ -22,7 +22,7 @@ export const GenericAdapter: SiteAdapter = {
     const img = (element.tagName === 'IMG' ? element : element.querySelector('img')) as HTMLImageElement | null;
 
     if (img) {
-      if (img.srcset) {
+      if (!imageUrl && img.srcset) {
         const parts = img.srcset.split(',').map((p) => p.trim().split(' '));
         const last = parts[parts.length - 1];
         if (last && last[0]) imageUrl = last[0];

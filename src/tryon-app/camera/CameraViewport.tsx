@@ -53,6 +53,17 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
   const [viewportTransform, setViewportTransform] = useState({ scale: 1, translateX: 0, translateY: 0 });
   const [neuralVtonStatus, setNeuralVtonStatus] = useState<string>('');
 
+  // Keep reactive state synced to refs so requestVideoFrameCallback/RAF loop never holds stale closures
+  const itemsRef = useRef(items);
+  const isMirroredRef = useRef(isMirrored);
+  const isAutoFramingRef = useRef(isAutoFraming);
+  const videoFrameCbIdRef = useRef<number | null>(null);
+  const isLoopRunningRef = useRef(false);
+
+  itemsRef.current = items;
+  isMirroredRef.current = isMirrored;
+  isAutoFramingRef.current = isAutoFraming;
+
   useEffect(() => {
     decartVtonClient.onStatusChange((status) => {
       if (status === 'connecting') setNeuralVtonStatus('Connecting Lucy V-TON...');
@@ -187,7 +198,7 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
     };
   }, []);
 
-  // Video Frame Loop callback
+  // Video Frame Loop callback (reads reactive values from refs to prevent stale closure bugs)
   const runFrameLoop = useCallback(() => {
     const video = videoRef.current;
     const renderer = rendererRef.current;
@@ -197,6 +208,9 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
       return;
     }
 
+    const activeItems = itemsRef.current;
+    const mirrored = isMirroredRef.current;
+    const autoFraming = isAutoFramingRef.current;
     const now = performance.now();
 
     // Calculate FPS
@@ -219,14 +233,14 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
 
     // Determine which detectors are needed based on active items to maximize FPS (30 FPS target)
     const needFace =
-      items.length === 0 ||
-      items.some((i) => {
+      activeItems.length === 0 ||
+      activeItems.some((i) => {
         const b = CATEGORY_ANCHORS[i.category]?.bodyType;
         return b === 'face' || b === 'head' || b === 'neck' || i.category === 'earrings';
       });
     const needPose =
-      items.length === 0 ||
-      items.some((i) => {
+      activeItems.length === 0 ||
+      activeItems.some((i) => {
         const b = CATEGORY_ANCHORS[i.category]?.bodyType;
         return (
           b === 'upper_body' ||
@@ -272,7 +286,7 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
 
         // Pan to keep face centered horizontally and with pleasing 12% headroom
         const maxPan = ((targetZoom - 1) / targetZoom) * 40;
-        const rawPanX = (faceCenterX - 0.5) * 100 * (isMirrored ? 1 : -1);
+        const rawPanX = (faceCenterX - 0.5) * 100 * (mirrored ? 1 : -1);
         const rawPanY = (0.42 - faceCenterY) * 100;
 
         const panX = Math.max(-maxPan, Math.min(maxPan, rawPanX));
@@ -288,7 +302,7 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
       const pose = detection.poseResult.landmarks[0];
       const nose = pose[0];
       if (nose) {
-        const panX = (nose.x - 0.5) * 100 * (isMirrored ? 1 : -1);
+        const panX = (nose.x - 0.5) * 100 * (mirrored ? 1 : -1);
         const panY = (0.42 - nose.y) * 100;
         targetViewportRef.current = {
           scale: 1.15,
@@ -303,7 +317,7 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
 
     // Smooth cinema-like viewport lerp
     const cur = currentViewportRef.current;
-    const tgt = isAutoFraming ? targetViewportRef.current : { scale: 1, translateX: 0, translateY: 0 };
+    const tgt = autoFraming ? targetViewportRef.current : { scale: 1, translateX: 0, translateY: 0 };
     const LERP = 0.08;
     cur.scale += (tgt.scale - cur.scale) * LERP;
     cur.translateX += (tgt.translateX - cur.translateX) * LERP;
@@ -316,15 +330,15 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
     });
 
     // Render overlay scene
-    renderer.render(detection, items, isMirrored, video);
+    renderer.render(detection, activeItems, mirrored, video);
 
     // Schedule next frame
     if ('requestVideoFrameCallback' in HTMLVideoElement.prototype && (video as any).requestVideoFrameCallback) {
-      (video as any).requestVideoFrameCallback(runFrameLoop);
+      videoFrameCbIdRef.current = (video as any).requestVideoFrameCallback(runFrameLoop);
     } else {
       animationFrameId.current = requestAnimationFrame(runFrameLoop);
     }
-  }, [items, isMirrored, isAutoFraming]);
+  }, []);
 
   useEffect(() => {
     if (videoRef.current && stream) {
@@ -338,7 +352,10 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
       videoRef.current
         .play()
         .then(() => {
-          runFrameLoop();
+          if (!isLoopRunningRef.current) {
+            isLoopRunningRef.current = true;
+            runFrameLoop();
+          }
         })
         .catch(console.error);
     }
@@ -346,8 +363,16 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
 
   useEffect(() => {
     return () => {
+      isLoopRunningRef.current = false;
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
+      }
+      if (videoFrameCbIdRef.current !== null && videoRef.current && (videoRef.current as any).cancelVideoFrameCallback) {
+        try {
+          (videoRef.current as any).cancelVideoFrameCallback(videoFrameCbIdRef.current);
+        } catch {
+          // ignore
+        }
       }
     };
   }, []);
