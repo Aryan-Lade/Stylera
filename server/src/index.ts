@@ -1,11 +1,14 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
 import { sessionRouter } from './routes/sessionRoutes.js';
 import { catalogRouter } from './routes/catalogRoutes.js';
 import { businessRouter } from './routes/businessRoutes.js';
 
 dotenv.config();
+
+const publicDir = path.resolve(__dirname, '../../public');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -14,6 +17,7 @@ const PORT = process.env.PORT || 3001;
 app.use(cors({ origin: '*' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(publicDir));
 
 // Health Check
 app.get('/api/health', (req, res) => {

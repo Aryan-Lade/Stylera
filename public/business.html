@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stylera for Business | Real-Time AI Virtual Try-On (Decart Lucy V-TON)</title>
-  <link rel="icon" type="image/png" href="icon-32.png">
+  <link rel="icon" type="image/png" href="icons/icon32.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @keyframes pulseGlow {
@@ -101,13 +101,13 @@
         <!-- Preset Chips -->
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-slate-400">
           <span>Quick presets:</span>
-          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://www.myntra.com/sunglasses/voyage/voyage-unisex-square-sunglasses-58157mg2970/10748540/buy" data-cat="sunglasses" data-title="Voyage Square Sunglasses" data-brand="Voyage" data-img="https://assets.myntassets.com/h_1440,q_90,w_1080/v1/assets/images/10748540/2019/10/18/72ef4213-94c6-4355-8dca-6f81c9ba339e1571403239454-Voyage-Unisex-Square-Sunglasses-58157MG2970-1.jpg">
+          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://www.myntra.com/sunglasses/voyage/voyage-unisex-square-sunglasses-58157mg2970/10748540/buy" data-cat="sunglasses" data-title="Voyage Square Sunglasses" data-brand="Voyage" data-price="₹799 (Inclusive of all taxes)" data-img="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600">
             🕶️ Voyage Sunglasses
           </button>
-          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://shop.example.com/products/classic-denim-jacket" data-cat="top" data-title="Vintage Washed Denim Jacket" data-brand="Urban Denim" data-img="https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=600">
+          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://shop.example.com/products/classic-denim-jacket" data-cat="top" data-title="Vintage Washed Denim Jacket" data-brand="Urban Denim" data-price="$89.00" data-img="https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=600">
             🧥 Denim Jacket
           </button>
-          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://shop.example.com/products/silk-floral-dress" data-cat="dress" data-title="Emerald Silk Flowing Midi Dress" data-brand="Atelier Rose" data-img="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600">
+          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://shop.example.com/products/silk-floral-dress" data-cat="dress" data-title="Emerald Silk Flowing Midi Dress" data-brand="Atelier Rose" data-price="$124.00" data-img="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600">
             👗 Silk Midi Dress
           </button>
         </div>
@@ -126,7 +126,7 @@
             </div>
 
             <div class="flex gap-4 items-center">
-              <img id="card-img" src="https://assets.myntassets.com/h_1440,q_90,w_1080/v1/assets/images/10748540/2019/10/18/72ef4213-94c6-4355-8dca-6f81c9ba339e1571403239454-Voyage-Unisex-Square-Sunglasses-58157MG2970-1.jpg" alt="Product" class="w-20 h-20 object-cover rounded-xl border border-slate-800 bg-slate-900" />
+              <img id="card-img" crossorigin="anonymous" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600" alt="Product" class="w-20 h-20 object-cover rounded-xl border border-slate-800 bg-slate-900" />
               <div>
                 <h3 id="card-title" class="text-sm font-bold text-white">Voyage Unisex Square Sunglasses</h3>
                 <p id="card-brand" class="text-xs text-slate-400">Brand: Voyage</p>
@@ -152,7 +152,8 @@
 
         <!-- Live Camera Simulation Preview -->
         <div class="relative bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col items-center justify-center min-h-[340px] p-4 text-center">
-          <video id="sim-video" autoplay playsinline muted class="w-full h-full object-cover rounded-xl" style="display:none;"></video>
+          <video id="sim-video" autoplay playsinline muted class="w-full h-full object-cover rounded-xl scale-x-[-1]" style="display:none;"></video>
+          <canvas id="sim-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none rounded-xl" style="display:none;"></canvas>
           
           <div id="sim-placeholder" class="space-y-4 p-6">
             <div class="w-14 h-14 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mx-auto text-purple-400">
@@ -254,6 +255,28 @@
         </div>
       </div>
     </section>
+
+    <!-- Hybrid V-TON Architecture -->
+    <section id="architecture" class="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 space-y-6">
+      <div class="space-y-1">
+        <h2 class="text-2xl font-bold text-white">Dual-Engine V-TON Architecture</h2>
+        <p class="text-xs text-slate-400">Combines instant zero-latency local 3D mesh fitting with neural WebRTC LiveKit diffusion.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-2">
+          <div class="text-cyan-400 font-bold">1. Catalog Ingestion</div>
+          <p class="text-slate-400 leading-relaxed">Extracts clean product cutouts, isolates apparel from studio models, and auto-detects garment category using zero-shot silhouette analysis.</p>
+        </div>
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-2">
+          <div class="text-pink-400 font-bold">2. On-Device 3D Mesh</div>
+          <p class="text-slate-400 leading-relaxed">Runs 100% locally via WebGL + MediaPipe Face & Pose Landmarkers at 30 FPS with zero GPU server cost and zero video leaves the user's browser.</p>
+        </div>
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-2">
+          <div class="text-purple-400 font-bold">3. Neural Lucy V-TON</div>
+          <p class="text-slate-400 leading-relaxed">Streams 720p WebRTC frames through LiveKit rooms conditioned with dynamic fabric prompts for realistic cloth draping and reflections.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -262,6 +285,16 @@
   </footer>
 
   <script>
+    // Embedded widget compact mode
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('embed') === '1') {
+      document.querySelector('header')?.classList.add('hidden');
+      document.querySelector('#roi')?.classList.add('hidden');
+      document.querySelector('#integration')?.classList.add('hidden');
+      document.querySelector('#architecture')?.classList.add('hidden');
+      document.querySelector('footer')?.classList.add('hidden');
+    }
+
     // Simulator interactive script
     const urlInput = document.getElementById('url-input');
     const btnSimulate = document.getElementById('btn-simulate');
@@ -273,6 +306,19 @@
     const cardImg = document.getElementById('card-img');
     const cardPrompt = document.getElementById('card-prompt');
 
+    const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Crect x='20' y='25' width='80' height='50' rx='12' fill='%231e293b' stroke='%23ec4899' stroke-width='4'/%3E%3Crect x='140' y='25' width='80' height='50' rx='12' fill='%231e293b' stroke='%23ec4899' stroke-width='4'/%3E%3Cline x1='100' y1='45' x2='140' y2='45' stroke='%23ec4899' stroke-width='6'/%3E%3C/svg%3E";
+    cardImg.addEventListener('error', () => {
+      if (cardImg.src !== FALLBACK_SVG) {
+        cardImg.src = FALLBACK_SVG;
+      }
+    });
+
+    function toProxiedImageUrl(rawUrl) {
+      if (!rawUrl) return FALLBACK_SVG;
+      if (rawUrl.startsWith('data:') || rawUrl.startsWith('/')) return rawUrl;
+      return `/api/v1/catalog/proxy-image?url=${encodeURIComponent(rawUrl)}`;
+    }
+
     // Preset click handlers
     document.querySelectorAll('.preset-chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -280,12 +326,14 @@
         const cat = btn.getAttribute('data-cat');
         const title = btn.getAttribute('data-title');
         const brand = btn.getAttribute('data-brand');
+        const price = btn.getAttribute('data-price') || '';
         const img = btn.getAttribute('data-img');
 
         urlInput.value = url;
         cardCategory.textContent = cat;
         cardTitle.textContent = title;
         cardBrand.textContent = 'Brand: ' + brand;
+        if (price) cardPrice.textContent = price;
         cardImg.src = img;
         cardPrompt.textContent = cat === 'sunglasses'
           ? `Equip real-time eyewear: ${title} by ${brand}. Match ambient reflections on lenses and calculate shadow projection.`
@@ -293,7 +341,7 @@
       });
     });
 
-    btnSimulate.addEventListener('click', async () => {
+    async function runSimulation() {
       const url = urlInput.value.trim();
       if (!url) return;
 
@@ -313,40 +361,102 @@
             cardTitle.textContent = d.title || 'Product';
             cardBrand.textContent = 'Brand: ' + (d.brand || 'Store');
             if (d.price) cardPrice.textContent = d.price;
-            if (d.primaryImage) cardImg.src = d.primaryImage;
+            if (d.primaryImage) cardImg.src = toProxiedImageUrl(d.primaryImage);
             cardCategory.textContent = d.category || 'fashion';
             cardPrompt.textContent = d.recommendedPrompt || '';
           }
         }
       } catch (e) {
-        console.warn('Backend offline or simulated response used');
+        console.warn('Backend offline or simulated response used:', e);
       } finally {
         btnSpinner.classList.add('hidden');
         btnSimulate.disabled = false;
       }
-    });
+    }
 
-    // Camera launch
+    btnSimulate.addEventListener('click', runSimulation);
+
+    if (params.get('productUrl')) {
+      urlInput.value = params.get('productUrl');
+      runSimulation();
+    }
+
+    // Camera launch & live garment preview overlay loop
     const btnStartCamera = document.getElementById('btn-start-camera');
     const simVideo = document.getElementById('sim-video');
+    const simOverlayCanvas = document.getElementById('sim-overlay-canvas');
     const simPlaceholder = document.getElementById('sim-placeholder');
     const simActiveOverlay = document.getElementById('sim-active-overlay');
+    let previewAnimId = null;
+
+    function renderSimulationOverlay() {
+      if (simVideo.style.display === 'none') return;
+      const w = simOverlayCanvas.clientWidth || 400;
+      const h = simOverlayCanvas.clientHeight || 340;
+      if (simOverlayCanvas.width !== w || simOverlayCanvas.height !== h) {
+        simOverlayCanvas.width = w;
+        simOverlayCanvas.height = h;
+      }
+      const ctx = simOverlayCanvas.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        if (cardImg.complete && cardImg.naturalWidth > 0) {
+          const cat = (cardCategory.textContent || '').toLowerCase();
+          const t = Date.now() / 1000;
+          const bob = Math.sin(t * 2) * 3;
+
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          if (cat.includes('sunglass') || cat.includes('eyewear')) {
+            const drawW = Math.min(w * 0.42, 180);
+            const drawH = drawW * (cardImg.naturalHeight / cardImg.naturalWidth);
+            ctx.drawImage(cardImg, (w - drawW) / 2, h * 0.34 + bob, drawW, drawH);
+          } else {
+            const drawW = Math.min(w * 0.56, 240);
+            const drawH = drawW * (cardImg.naturalHeight / cardImg.naturalWidth);
+            ctx.drawImage(cardImg, (w - drawW) / 2, h * 0.48 + bob, drawW, Math.min(drawH, h * 0.48));
+          }
+          ctx.restore();
+        }
+      }
+      previewAnimId = requestAnimationFrame(renderSimulationOverlay);
+    }
 
     btnStartCamera.addEventListener('click', async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
         simVideo.srcObject = stream;
         simVideo.style.display = 'block';
+        simOverlayCanvas.style.display = 'block';
         simPlaceholder.style.display = 'none';
         simActiveOverlay.classList.remove('hidden');
+        if (!previewAnimId) renderSimulationOverlay();
       } catch (err) {
         alert('Could not access camera: ' + err.message);
       }
     });
 
+    // Integration tab switcher
+    const SNIPPETS = {
+      shopify: `<!-- Stylera Real-Time V-TON Storefront Widget -->\n<script \n  src="${window.location.origin}/stylera-embed.js" \n  data-stylera-store="{{ shop.id }}" \n  data-engine="hybrid" \n  async>\n<\/script>`,
+      html: `<!-- Stylera Universal Storefront Widget -->\n<script \n  src="${window.location.origin}/stylera-embed.js" \n  data-stylera-store="custom_store_01" \n  data-backend="${window.location.origin}" \n  data-engine="hybrid" \n  async>\n<\/script>`,
+      woo: `<?php // Add inside functions.php or product template ?>\n<script \n  src="${window.location.origin}/stylera-embed.js" \n  data-stylera-store="woo_<?php echo get_current_blog_id(); ?>" \n  data-engine="hybrid" \n  async>\n<\/script>`
+    };
+
+    const codeSnippet = document.getElementById('code-snippet');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200';
+        });
+        btn.className = 'tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/30';
+        const lang = btn.getAttribute('data-lang') || 'shopify';
+        codeSnippet.querySelector('code').textContent = SNIPPETS[lang] || SNIPPETS.shopify;
+      });
+    });
+
     // Copy Snippet
     const btnCopy = document.getElementById('btn-copy');
-    const codeSnippet = document.getElementById('code-snippet');
     btnCopy.addEventListener('click', () => {
       navigator.clipboard.writeText(codeSnippet.innerText.trim());
       btnCopy.textContent = 'Copied!';
