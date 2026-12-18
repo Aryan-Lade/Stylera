@@ -1,174 +1,183 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stylera for Business | Real-Time AI Virtual Try-On (Decart Lucy V-TON)</title>
+  <title>Stylera for Business | Real-Time AI Virtual Try-On</title>
   <link rel="icon" type="image/png" href="icons/icon32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.4; transform: scale(1); }
-      50% { opacity: 0.8; transform: scale(1.05); }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #06070b;
     }
-    .glow-bg {
-      animation: pulseGlow 6s infinite ease-in-out;
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-card {
+      background: rgba(15, 18, 29, 0.72);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-pink-500 selection:text-white min-h-screen flex flex-col">
+<body class="text-slate-100 antialiased selection:bg-pink-500 selection:text-white min-h-screen flex flex-col relative">
 
-  <!-- Background Gradients -->
-  <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-pink-600/20 via-purple-600/20 to-cyan-500/10 blur-[130px] rounded-full glow-bg"></div>
+  <!-- Ambient Background Mesh & Subtle Architectural Grid -->
+  <div class="fixed inset-0 pointer-events-none -z-10 grid-bg">
+    <div class="absolute -top-48 left-1/2 -translate-x-1/2 w-[820px] h-[520px] bg-gradient-to-tr from-pink-600/20 via-purple-600/20 to-cyan-500/10 blur-[140px] rounded-full"></div>
   </div>
 
-  <!-- Header -->
-  <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-xl sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center shadow-lg shadow-pink-500/20">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+  <!-- Navigation Header -->
+  <header class="border-b border-white/[0.07] bg-[#06070b]/80 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 via-rose-500 to-purple-600 flex items-center justify-center shadow-lg shadow-pink-500/20 ring-1 ring-white/20">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
           </svg>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">Stylera</span>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20">Business</span>
-        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">Stylera</span>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-pink-300 border border-white/10 uppercase tracking-wider">Business</span>
       </div>
 
-      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-300">
-        <a href="#simulator" class="hover:text-white transition-colors">Live Simulator</a>
-        <a href="#roi" class="hover:text-white transition-colors">ROI & Metrics</a>
-        <a href="#integration" class="hover:text-white transition-colors">Integration</a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-slate-400">
+        <a href="#simulator" class="hover:text-white transition-colors">Interactive Demo</a>
+        <a href="#roi" class="hover:text-white transition-colors">ROI Metrics</a>
+        <a href="#integration" class="hover:text-white transition-colors">Embed SDK</a>
         <a href="#architecture" class="hover:text-white transition-colors">Architecture</a>
       </nav>
 
       <div class="flex items-center gap-3">
-        <a href="#simulator" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white shadow-lg shadow-pink-500/25 transition-all">
-          Test Your Product
+        <a href="#simulator" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white shadow-lg shadow-pink-500/20 ring-1 ring-white/15 transition-all hover:scale-[1.02]">
+          Launch Studio Demo
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <main class="flex-1 max-w-7xl mx-auto px-6 py-16 space-y-24">
-    <section class="text-center space-y-6 max-w-3xl mx-auto pt-6">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-medium">
-        <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
-        Powered by Decart Lucy V-TON Real-Time Generative Video
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-14 space-y-20">
+
+    <!-- Editorial Hero -->
+    <section class="text-center space-y-5 max-w-3xl mx-auto pt-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-purple-300 text-[11px] font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Dual-Engine 3D Mesh + Decart Lucy V-TON Streaming
       </div>
 
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.15]">
-        Turn static product pages into <span class="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">live fitting rooms</span>.
+      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.1] text-white">
+        Live virtual fitting rooms for <span class="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-300 bg-clip-text text-transparent">modern commerce</span>.
       </h1>
 
-      <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
-        Let shoppers see clothes and eyewear drape, shift, and shine dynamically on their live camera feed at 30 FPS. Seamlessly drops into Shopify, WooCommerce, or any custom storefront with a single script tag.
+      <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        Let shoppers see sunglasses, jackets, dresses, and sneakers move on their live webcam feed in real time. Zero app downloads — works via browser extension or a single-line storefront script.
       </p>
     </section>
 
-    <!-- Interactive URL Simulator -->
-    <section id="simulator" class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl space-y-8">
-      <div class="space-y-2 text-center max-w-xl mx-auto">
-        <h2 class="text-2xl font-bold text-white">Live Storefront URL Simulator</h2>
-        <p class="text-xs text-slate-400">
-          Paste any e-commerce product link to test automatic catalog extraction and real-time V-TON conditioning.
-        </p>
-      </div>
-
-      <!-- Input Bar -->
-      <div class="max-w-2xl mx-auto space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input 
-            type="url" 
-            id="url-input" 
-            placeholder="https://www.myntra.com/sunglasses/voyage/... or Shopify URL" 
-            value="https://www.myntra.com/sunglasses/voyage/voyage-unisex-square-sunglasses-58157mg2970/10748540/buy"
-            class="flex-1 bg-slate-950 border border-slate-700/80 rounded-2xl px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all"
-          />
-          <button 
-            id="btn-simulate"
-            class="px-6 py-3 rounded-2xl text-sm font-semibold bg-pink-600 hover:bg-pink-500 text-white shadow-md shadow-pink-600/30 transition-all flex items-center justify-center gap-2"
-          >
-            <span id="btn-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            <span>Simulate Try-On</span>
-          </button>
+    <!-- Interactive Product URL & Live Camera Simulator -->
+    <section id="simulator" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl space-y-7">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.07] pb-5">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-pink-400">Live Fitting Simulator</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Test any product URL or upload an image</h2>
         </div>
-
-        <!-- Preset Chips -->
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-slate-400">
-          <span>Quick presets:</span>
-          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://www.myntra.com/sunglasses/voyage/voyage-unisex-square-sunglasses-58157mg2970/10748540/buy" data-cat="sunglasses" data-title="Voyage Square Sunglasses" data-brand="Voyage" data-price="₹799 (Inclusive of all taxes)" data-img="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600">
-            🕶️ Voyage Sunglasses
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <button class="preset-chip px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 transition-colors" data-url="https://www.myntra.com/sunglasses/voyage/voyage-unisex-square-sunglasses-58157mg2970/10748540/buy" data-cat="sunglasses" data-title="Voyage Square Sunglasses" data-brand="Voyage" data-price="₹799 (Inclusive of all taxes)" data-img="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600">
+            🕶️ Sunglasses
           </button>
-          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://shop.example.com/products/classic-denim-jacket" data-cat="top" data-title="Vintage Washed Denim Jacket" data-brand="Urban Denim" data-price="$89.00" data-img="https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=600">
-            🧥 Denim Jacket
+          <button class="preset-chip px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 transition-colors" data-url="https://shop.example.com/products/classic-denim-jacket" data-cat="top" data-title="Vintage Washed Denim Jacket" data-brand="Urban Denim" data-price="$89.00" data-img="https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=600">
+            🧥 Jacket
           </button>
-          <button class="preset-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" data-url="https://shop.example.com/products/silk-floral-dress" data-cat="dress" data-title="Emerald Silk Flowing Midi Dress" data-brand="Atelier Rose" data-price="$124.00" data-img="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600">
-            👗 Silk Midi Dress
+          <button class="preset-chip px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 transition-colors" data-url="https://shop.example.com/products/silk-floral-dress" data-cat="dress" data-title="Emerald Silk Midi Dress" data-brand="Atelier Rose" data-price="$124.00" data-img="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600">
+            👗 Dress
           </button>
         </div>
       </div>
 
-      <!-- Simulation Display Stage -->
-      <div id="simulation-stage" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto pt-4">
-        <!-- Extracted Product Meta Card -->
-        <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
-          <div class="space-y-3">
+      <!-- Input Form -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          type="url"
+          id="url-input"
+          placeholder="Paste Myntra, Amazon, or Shopify product URL..."
+          value="https://www.myntra.com/sunglasses/voyage/voyage-unisex-square-sunglasses-58157mg2970/10748540/buy"
+          class="flex-1 bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-pink-500 transition-all"
+        />
+        <button
+          id="btn-simulate"
+          class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white shadow-lg shadow-pink-500/20 transition-all flex items-center justify-center gap-2 shrink-0"
+        >
+          <span id="btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span>Extract &amp; Simulate</span>
+        </button>
+      </div>
+
+      <!-- Two-Column Stage -->
+      <div id="simulation-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Extracted Catalog Card -->
+        <div class="lg:col-span-5 bg-black/40 border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span id="card-category" class="text-[11px] font-semibold uppercase px-2.5 py-1 rounded-md bg-pink-500/10 text-pink-400 border border-pink-500/20">
+              <span id="card-category" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/25">
                 sunglasses
               </span>
-              <span class="text-xs text-slate-400">Extracted in <strong class="text-emerald-400">18ms</strong></span>
+              <span class="text-[11px] text-slate-400">Catalog Sync <strong class="text-emerald-400">Active</strong></span>
             </div>
 
-            <div class="flex gap-4 items-center">
-              <img id="card-img" crossorigin="anonymous" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600" alt="Product" class="w-20 h-20 object-cover rounded-xl border border-slate-800 bg-slate-900" />
-              <div>
-                <h3 id="card-title" class="text-sm font-bold text-white">Voyage Unisex Square Sunglasses</h3>
-                <p id="card-brand" class="text-xs text-slate-400">Brand: Voyage</p>
+            <div class="flex gap-4 items-center p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+              <img id="card-img" crossorigin="anonymous" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600" alt="Product" class="w-20 h-20 object-cover rounded-xl border border-white/10 bg-slate-900 shrink-0" />
+              <div class="min-w-0">
+                <h3 id="card-title" class="text-sm font-bold text-white truncate">Voyage Unisex Square Sunglasses</h3>
+                <p id="card-brand" class="text-xs text-slate-400 mt-0.5">Brand: Voyage</p>
                 <p id="card-price" class="text-xs font-semibold text-emerald-400 mt-1">₹799 (Inclusive of all taxes)</p>
               </div>
             </div>
 
-            <div class="space-y-1.5 pt-2">
-              <label class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Synthesized Lucy V-TON Prompt</label>
-              <div id="card-prompt" class="text-xs font-mono bg-slate-900/90 border border-slate-800 p-3 rounded-xl text-purple-300 leading-relaxed">
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Lucy V-TON Conditioning Prompt</label>
+              <div id="card-prompt" class="text-[11px] font-mono bg-black/50 border border-white/[0.08] p-3 rounded-xl text-purple-200/90 leading-relaxed">
                 Equip real-time eyewear: Voyage Unisex Square Sunglasses. Preserve accurate facial anatomy, match ambient specular reflections on lenses, and cast realistic soft shadows onto temples and nose bridge.
               </div>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-            <span>LiveKit Room: <code class="text-slate-300 font-mono">room_vton_live_3821</code></span>
-            <span class="text-emerald-400 flex items-center gap-1">
+          <div class="pt-3 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-slate-400">
+            <span>Room: <code class="text-slate-300">room_vton_live_3821</code></span>
+            <span class="text-emerald-400 flex items-center gap-1.5 font-medium">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Ready
             </span>
           </div>
         </div>
 
-        <!-- Live Camera Simulation Preview -->
-        <div class="relative bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col items-center justify-center min-h-[340px] p-4 text-center">
-          <video id="sim-video" autoplay playsinline muted class="w-full h-full object-cover rounded-xl scale-x-[-1]" style="display:none;"></video>
-          <canvas id="sim-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none rounded-xl" style="display:none;"></canvas>
-          
-          <div id="sim-placeholder" class="space-y-4 p-6">
-            <div class="w-14 h-14 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mx-auto text-purple-400">
+        <!-- Live Studio Preview Canvas -->
+        <div class="lg:col-span-7 relative bg-[#040508] border border-white/[0.08] rounded-2xl overflow-hidden flex flex-col items-center justify-center min-h-[360px]">
+          <video id="sim-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]" style="display:none;"></video>
+          <canvas id="sim-overlay-canvas" class="absolute inset-0 w-full h-full pointer-events-none" style="display:none;"></canvas>
+
+          <div id="sim-placeholder" class="space-y-4 p-8 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500/20 to-purple-500/20 border border-pink-500/30 flex items-center justify-center mx-auto text-pink-300 shadow-lg">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg>
             </div>
             <div class="space-y-1">
-              <h4 class="text-sm font-semibold text-white">Live Camera Preview</h4>
-              <p class="text-xs text-slate-400 max-w-xs">Click "Launch Live Fitting" to open your webcam and test dynamic wearable tracking.</p>
+              <h4 class="text-sm font-bold text-white">Interactive Mirror Viewport</h4>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Open your webcam to preview live product alignment and dual-engine rendering.</p>
             </div>
-            <button 
+            <button
               id="btn-start-camera"
-              class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-md transition-all inline-flex items-center gap-1.5"
+              class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white shadow-lg shadow-pink-500/25 transition-all inline-flex items-center gap-2 hover:scale-[1.02]"
             >
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polygon points="5 3 19 12 5 21 5 3"/>
@@ -177,115 +186,115 @@
             </button>
           </div>
 
-          <!-- Active Live Status Overlay -->
-          <div id="sim-active-overlay" class="hidden absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+          <!-- Live Camera HUD -->
+          <div id="sim-active-overlay" style="display:none;" class="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
+            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              LUCY V-TON 3.6 LIVE (30 FPS)
+              LUCY V-TON 3.6 LIVE
             </span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-              Dual-Engine Active
-            </span>
+            <button
+              id="btn-stop-camera"
+              class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-black/65 hover:bg-rose-600/80 backdrop-blur-md text-slate-200 border border-white/15 transition-colors"
+            >
+              Stop Camera
+            </button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ROI & Business Metrics -->
-    <section id="roi" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-8 space-y-3">
-        <div class="text-4xl font-extrabold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">+320%</div>
-        <h3 class="text-lg font-bold text-white">Conversion Uplift</h3>
+    <section id="roi" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="glass-card rounded-2xl p-6 space-y-2">
+        <div class="text-3xl font-extrabold bg-gradient-to-r from-pink-400 to-rose-300 bg-clip-text text-transparent">+320%</div>
+        <h3 class="text-base font-bold text-white">Conversion Uplift</h3>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Shoppers who experience live video virtual try-on convert at 3.2x higher rates than traditional static product galleries.
+          Shoppers trying items on live video convert at 3.2x higher rates than static image galleries.
         </p>
       </div>
 
-      <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-8 space-y-3">
-        <div class="text-4xl font-extrabold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">-42%</div>
-        <h3 class="text-lg font-bold text-white">Return Rate Reduction</h3>
+      <div class="glass-card rounded-2xl p-6 space-y-2">
+        <div class="text-3xl font-extrabold bg-gradient-to-r from-purple-400 to-indigo-300 bg-clip-text text-transparent">-42%</div>
+        <h3 class="text-base font-bold text-white">Lower Return Rates</h3>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Sizing uncertainty and style mismatch account for 70% of e-commerce apparel returns. Live fit checking eliminates guesswork.
+          Interactive size, frame fit, and drape visualization removes buyer guesswork before checkout.
         </p>
       </div>
 
-      <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-8 space-y-3">
-        <div class="text-4xl font-extrabold bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent">+84s</div>
-        <h3 class="text-lg font-bold text-white">Session Engagement</h3>
+      <div class="glass-card rounded-2xl p-6 space-y-2">
+        <div class="text-3xl font-extrabold bg-gradient-to-r from-cyan-300 to-teal-300 bg-clip-text text-transparent">+84s</div>
+        <h3 class="text-base font-bold text-white">Longer Engagement</h3>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Shoppers spend an additional 1 minute 24 seconds interacting with products, trying complementary outfits, and sharing looks.
+          Shoppers spend more time layering complementary items and capturing shareable snapshots.
         </p>
       </div>
     </section>
 
     <!-- 1-Click Integration Code -->
-    <section id="integration" class="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 space-y-6">
-      <div class="space-y-1">
-        <h2 class="text-2xl font-bold text-white">1-Minute Merchant Integration</h2>
-        <p class="text-xs text-slate-400">Add Stylera to any store by pasting a single snippet into your theme template.</p>
-      </div>
-
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
-          <button class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/30" data-lang="shopify">
-            Shopify (theme.liquid)
+    <section id="integration" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">1-Minute Storefront Integration</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Drop one tag into your store template to enable Stylera across every product page.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/30" data-lang="shopify">
+            Shopify
           </button>
-          <button class="tab-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200" data-lang="html">
-            Custom HTML / Webflow
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200" data-lang="html">
+            HTML / Webflow
           </button>
-          <button class="tab-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200" data-lang="woo">
+          <button class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200" data-lang="woo">
             WooCommerce
           </button>
         </div>
+      </div>
 
-        <div class="relative">
-          <pre id="code-snippet" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed"><code>&lt;!-- Stylera Real-Time V-TON Storefront Widget --&gt;
+      <div class="relative">
+        <pre id="code-snippet" class="bg-black/60 border border-white/[0.08] rounded-2xl p-4 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed"><code>&lt;!-- Stylera Real-Time V-TON Storefront Widget --&gt;
 &lt;script 
   src="https://cdn.stylera.ai/stylera-embed.js" 
   data-stylera-store="{{ shop.id }}" 
   data-engine="hybrid" 
   async&gt;
 &lt;/script&gt;</code></pre>
-          <button 
-            id="btn-copy"
-            class="absolute top-3 right-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
-          >
-            Copy Snippet
-          </button>
-        </div>
+        <button
+          id="btn-copy"
+          class="absolute top-3 right-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.08] hover:bg-white/[0.15] text-slate-200 border border-white/10 transition-colors"
+        >
+          Copy Snippet
+        </button>
       </div>
     </section>
 
     <!-- Hybrid V-TON Architecture -->
-    <section id="architecture" class="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 space-y-6">
-      <div class="space-y-1">
-        <h2 class="text-2xl font-bold text-white">Dual-Engine V-TON Architecture</h2>
-        <p class="text-xs text-slate-400">Combines instant zero-latency local 3D mesh fitting with neural WebRTC LiveKit diffusion.</p>
+    <section id="architecture" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-white">Dual-Engine V-TON Architecture</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Instant local WebGL fitting paired with neural WebRTC LiveKit streaming.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-2">
-          <div class="text-cyan-400 font-bold">1. Catalog Ingestion</div>
-          <p class="text-slate-400 leading-relaxed">Extracts clean product cutouts, isolates apparel from studio models, and auto-detects garment category using zero-shot silhouette analysis.</p>
+        <div class="bg-black/40 border border-white/[0.07] rounded-2xl p-5 space-y-2">
+          <div class="text-cyan-300 font-bold">1. Zero-Shot Ingestion</div>
+          <p class="text-slate-400 leading-relaxed">Extracts product cutouts, strips studio backgrounds, isolates model-worn accessories, and classifies category automatically.</p>
         </div>
-        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-2">
-          <div class="text-pink-400 font-bold">2. On-Device 3D Mesh</div>
-          <p class="text-slate-400 leading-relaxed">Runs 100% locally via WebGL + MediaPipe Face & Pose Landmarkers at 30 FPS with zero GPU server cost and zero video leaves the user's browser.</p>
+        <div class="bg-black/40 border border-white/[0.07] rounded-2xl p-5 space-y-2">
+          <div class="text-pink-300 font-bold">2. On-Device 3D Mesh</div>
+          <p class="text-slate-400 leading-relaxed">Runs 100% locally via Three.js + MediaPipe Landmarkers at 30 FPS with zero server cost and strict browser privacy.</p>
         </div>
-        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-2">
-          <div class="text-purple-400 font-bold">3. Neural Lucy V-TON</div>
-          <p class="text-slate-400 leading-relaxed">Streams 720p WebRTC frames through LiveKit rooms conditioned with dynamic fabric prompts for realistic cloth draping and reflections.</p>
+        <div class="bg-black/40 border border-white/[0.07] rounded-2xl p-5 space-y-2">
+          <div class="text-purple-300 font-bold">3. Neural Lucy V-TON</div>
+          <p class="text-slate-400 leading-relaxed">Streams 720p WebRTC video through LiveKit rooms conditioned with live garment prompts for dynamic fabric physics.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 bg-slate-950 py-8 text-center text-xs text-slate-500">
+  <footer class="border-t border-white/[0.06] bg-[#06070b] py-7 text-center text-xs text-slate-500">
     <p>© 2026 Stylera Inc. Real-Time Virtual Try-On for Modern E-Commerce.</p>
   </footer>
 
   <script>
-    // Embedded widget compact mode
     const params = new URLSearchParams(window.location.search);
     if (params.get('embed') === '1') {
       document.querySelector('header')?.classList.add('hidden');
@@ -295,7 +304,6 @@
       document.querySelector('footer')?.classList.add('hidden');
     }
 
-    // Simulator interactive script
     const urlInput = document.getElementById('url-input');
     const btnSimulate = document.getElementById('btn-simulate');
     const btnSpinner = document.getElementById('btn-spinner');
@@ -319,7 +327,6 @@
       return `/api/v1/catalog/proxy-image?url=${encodeURIComponent(rawUrl)}`;
     }
 
-    // Preset click handlers
     document.querySelectorAll('.preset-chip').forEach(btn => {
       btn.addEventListener('click', () => {
         const url = btn.getAttribute('data-url');
@@ -381,13 +388,14 @@
       runSimulation();
     }
 
-    // Camera launch & live garment preview overlay loop
     const btnStartCamera = document.getElementById('btn-start-camera');
+    const btnStopCamera = document.getElementById('btn-stop-camera');
     const simVideo = document.getElementById('sim-video');
     const simOverlayCanvas = document.getElementById('sim-overlay-canvas');
     const simPlaceholder = document.getElementById('sim-placeholder');
     const simActiveOverlay = document.getElementById('sim-active-overlay');
     let previewAnimId = null;
+    let activeStream = null;
 
     function renderSimulationOverlay() {
       if (simVideo.style.display === 'none') return;
@@ -424,19 +432,34 @@
 
     btnStartCamera.addEventListener('click', async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
-        simVideo.srcObject = stream;
+        activeStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+        simVideo.srcObject = activeStream;
         simVideo.style.display = 'block';
         simOverlayCanvas.style.display = 'block';
         simPlaceholder.style.display = 'none';
-        simActiveOverlay.classList.remove('hidden');
+        simActiveOverlay.style.display = 'flex';
         if (!previewAnimId) renderSimulationOverlay();
       } catch (err) {
         alert('Could not access camera: ' + err.message);
       }
     });
 
-    // Integration tab switcher
+    btnStopCamera.addEventListener('click', () => {
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      if (previewAnimId) {
+        cancelAnimationFrame(previewAnimId);
+        previewAnimId = null;
+      }
+      simVideo.srcObject = null;
+      simVideo.style.display = 'none';
+      simOverlayCanvas.style.display = 'none';
+      simPlaceholder.style.display = 'block';
+      simActiveOverlay.style.display = 'none';
+    });
+
     const SNIPPETS = {
       shopify: `<!-- Stylera Real-Time V-TON Storefront Widget -->\n<script \n  src="${window.location.origin}/stylera-embed.js" \n  data-stylera-store="{{ shop.id }}" \n  data-engine="hybrid" \n  async>\n<\/script>`,
       html: `<!-- Stylera Universal Storefront Widget -->\n<script \n  src="${window.location.origin}/stylera-embed.js" \n  data-stylera-store="custom_store_01" \n  data-backend="${window.location.origin}" \n  data-engine="hybrid" \n  async>\n<\/script>`,
@@ -447,15 +470,14 @@
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = 'tab-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200';
+          b.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200';
         });
-        btn.className = 'tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/30';
+        btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/30';
         const lang = btn.getAttribute('data-lang') || 'shopify';
         codeSnippet.querySelector('code').textContent = SNIPPETS[lang] || SNIPPETS.shopify;
       });
     });
 
-    // Copy Snippet
     const btnCopy = document.getElementById('btn-copy');
     btnCopy.addEventListener('click', () => {
       navigator.clipboard.writeText(codeSnippet.innerText.trim());
