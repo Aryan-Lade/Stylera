@@ -7,59 +7,62 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+  background: linear-gradient(135deg, #ec4899 0%, #9333ea 100%);
   color: #ffffff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 9999px;
-  padding: 12px 20px;
+  padding: 11px 20px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 30px -6px rgba(236, 72, 153, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s;
 }
 
 .stylera-launcher-btn:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 16px 36px -6px rgba(236, 72, 153, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 .stylera-modal-container {
   position: fixed;
-  top: 40px;
-  right: 40px;
+  top: 32px;
+  right: 32px;
   width: 440px;
-  height: 680px;
-  min-width: 320px;
-  min-height: 480px;
-  max-width: 90vw;
-  max-height: 90vh;
+  height: 690px;
+  min-width: 340px;
+  min-height: 500px;
+  max-width: 92vw;
+  max-height: 92vh;
   z-index: 2147483646;
-  border-radius: 16px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  box-shadow:
+    0 32px 64px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
   overflow: hidden;
-  background: #090d16;
+  background: #07080d;
   display: flex;
   flex-direction: column;
-  transition: height 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: height 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .stylera-modal-container.stylera-minimized {
-  height: 48px !important;
-  min-height: 48px !important;
+  height: 52px !important;
+  min-height: 52px !important;
 }
 
 .stylera-drag-handle {
   width: 100%;
-  height: 12px;
-  background: #0f172a;
+  height: 14px;
+  background: linear-gradient(180deg, rgba(20, 23, 36, 0.98) 0%, rgba(11, 13, 21, 0.98) 100%);
   cursor: grab;
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .stylera-drag-handle:active {
@@ -67,10 +70,15 @@
 }
 
 .stylera-grip-dots {
-  width: 32px;
+  width: 38px;
   height: 4px;
-  border-radius: 2px;
-  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.15s;
+}
+
+.stylera-drag-handle:hover .stylera-grip-dots {
+  background: rgba(244, 114, 182, 0.7);
 }
 
 .stylera-tryon-frame {
@@ -84,42 +92,43 @@
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   cursor: se-resize;
   z-index: 10;
-  background: linear-gradient(135deg, transparent 50%, rgba(236, 72, 153, 0.6) 50%);
-  border-bottom-right-radius: 16px;
+  background: linear-gradient(135deg, transparent 55%, rgba(236, 72, 153, 0.55) 55%);
+  border-bottom-right-radius: 20px;
 }
+
 /* Hover Try-On Button Injected on Shopping Sites */
 .stylera-hover-tryon-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  right: 10px;
   z-index: 1000;
   display: flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(8px);
-  color: #f472b6;
-  border: 1px solid rgba(244, 114, 182, 0.4);
-  border-radius: 8px;
-  padding: 6px 10px;
+  gap: 5px;
+  background: rgba(9, 11, 18, 0.84);
+  backdrop-filter: blur(12px);
+  color: #f9a8d4;
+  border: 1px solid rgba(244, 114, 182, 0.45);
+  border-radius: 9999px;
+  padding: 6px 12px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 11px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   animation: stylera-fade-in 0.15s ease-out;
 }
 
 .stylera-hover-tryon-btn:hover {
-  background: #db2777;
+  background: linear-gradient(135deg, #ec4899 0%, #9333ea 100%);
   color: #ffffff;
-  border-color: #ec4899;
-  transform: scale(1.05);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.06);
 }
 
 @keyframes stylera-fade-in {
