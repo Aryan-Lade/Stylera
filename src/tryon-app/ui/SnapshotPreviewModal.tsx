@@ -37,16 +37,21 @@ export const SnapshotPreviewModal: React.FC<SnapshotPreviewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col p-4 select-none">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h3 className="text-sm font-semibold text-white">Outfit Snapshot</h3>
-        <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white">
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col p-4 select-none">
+      <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 className="text-sm font-bold text-white tracking-tight">Outfit Snapshot</h3>
+        <button
+          onClick={onClose}
+          title="Close Snapshot"
+          aria-label="Close Snapshot"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors"
+        >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Snapshot Viewport */}
-      <div className="flex-1 flex items-center justify-center my-4 overflow-hidden rounded-xl border border-slate-800/80 bg-slate-950 relative">
+      <div className="flex-1 flex items-center justify-center my-4 overflow-hidden rounded-2xl border border-white/10 bg-[#07080d] relative shadow-2xl">
         {isSplitCompare && rawVideoDataUrl ? (
           <div className="flex w-full h-full">
             <div className="w-1/2 h-full relative border-r border-slate-800">

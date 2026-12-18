@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { UploadCloud, Plus } from 'lucide-react';
+import { UploadCloud, Plus, ImagePlus } from 'lucide-react';
 import { useGarmentStore } from '../garments/garmentStore';
 
 interface DropZoneProps {
@@ -20,6 +20,15 @@ export const DropZone: React.FC<DropZoneProps> = ({ children }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const { ingestItemFromUrl, ingestItemFromFile, items, isLoading, loadingMessage } = useGarmentStore();
   const pendingDragMetadataRef = useRef<DragMetadata | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      await ingestItemFromFile(file);
+    }
+    e.target.value = '';
+  };
 
   // Listen for drag metadata broadcasted from content script
   useEffect(() => {
@@ -183,26 +192,46 @@ export const DropZone: React.FC<DropZoneProps> = ({ children }) => {
     >
       {children}
 
-      {/* Empty State Overlay when no garments added yet */}
+      {/* Hidden file input for manual image upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
+      {/* Sleek Bottom Dock Drop Hint when no garments loaded (keeps user's face unobstructed) */}
       {items.length === 0 && !isLoading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-10">
-          <div className="p-5 rounded-2xl bg-slate-900/80 backdrop-blur-md border-2 border-dashed border-slate-700/80 text-center max-w-[280px] shadow-2xl">
-            <div className="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
-              <UploadCloud className="w-6 h-6 animate-bounce" />
+        <div className="absolute inset-x-3 bottom-3 flex justify-center pointer-events-none z-10">
+          <div className="studio-glass-strong rounded-2xl px-4 py-3 text-center max-w-[320px] w-full shadow-2xl border-dashed border-white/20 pointer-events-auto">
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500/20 to-purple-500/20 border border-pink-400/30 text-pink-300 flex items-center justify-center shrink-0">
+                <UploadCloud className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-xs font-bold text-white leading-tight">Drag &amp; Drop a Product</h4>
+                <p className="text-[10px] text-slate-400 leading-snug mt-0.5">
+                  Drop from any store, paste link (Ctrl+V), or upload a photo.
+                </p>
+              </div>
             </div>
-            <h4 className="text-sm font-semibold text-white mb-1">Drag a product here</h4>
-            <p className="text-[11px] text-slate-400 leading-normal">
-              Drag any sunglasses, clothes, shoes, or accessories from Myntra, Ajio or paste a product link to try them on.
-            </p>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-[11px] font-semibold text-pink-200 flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <ImagePlus className="w-3.5 h-3.5 text-pink-400" />
+              <span>Upload Image from Device</span>
+            </button>
           </div>
         </div>
       )}
 
       {/* Loading Overlay with Real-Time Detection Status */}
       {isLoading && (
-        <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm flex flex-col items-center justify-center z-30 pointer-events-auto">
-          <div className="w-10 h-10 rounded-full border-2 border-pink-500 border-t-transparent animate-spin mb-3" />
-          <div className="text-xs font-semibold text-white tracking-wide max-w-[240px] text-center px-4">
+        <div className="absolute inset-0 bg-black/65 backdrop-blur-md flex flex-col items-center justify-center z-30 pointer-events-auto">
+          <div className="w-11 h-11 rounded-full border-2 border-pink-500 border-t-transparent animate-spin mb-3 shadow-lg shadow-pink-500/20" />
+          <div className="text-xs font-semibold text-white tracking-wide max-w-[260px] text-center px-4">
             {loadingMessage || 'Processing Garment...'}
           </div>
         </div>
@@ -210,12 +239,12 @@ export const DropZone: React.FC<DropZoneProps> = ({ children }) => {
 
       {/* Dragging Active Overlay Highlight */}
       {isDragOver && (
-        <div className="absolute inset-0 bg-pink-600/20 backdrop-blur-sm border-2 border-dashed border-pink-400 rounded-lg flex flex-col items-center justify-center z-40 pointer-events-none transition-all">
-          <div className="w-16 h-16 rounded-full bg-pink-500 text-white flex items-center justify-center shadow-xl animate-pulse mb-3">
-            <Plus className="w-8 h-8" />
+        <div className="absolute inset-2 bg-pink-600/20 backdrop-blur-md border-2 border-dashed border-pink-400 rounded-2xl flex flex-col items-center justify-center z-40 pointer-events-none transition-all">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 text-white flex items-center justify-center shadow-2xl animate-pulse mb-3">
+            <Plus className="w-7 h-7" />
           </div>
-          <p className="text-sm font-bold text-white shadow-sm">Drop item to Try On</p>
-          <span className="text-[11px] text-pink-200 mt-1">Automatic AI category detection</span>
+          <p className="text-sm font-bold text-white shadow-sm">Drop Item to Wear Live</p>
+          <span className="text-[11px] text-pink-200 mt-1">Auto-detecting category &amp; isolating cutout</span>
         </div>
       )}
     </div>

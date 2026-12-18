@@ -414,54 +414,53 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
       {/* Additional Overlays / Children (drop zones, static preview, outfit tray) */}
       <div className="absolute inset-0 pointer-events-auto">{children}</div>
 
-      {/* 3D Tracking Guidance Prompt */}
+      {/* 3D Tracking Guidance / AI Virtual Fit Status Toast (unobtrusive upper-bottom dock position) */}
       {items.length > 0 && !isTracking && (
         <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300">
-          <div className="bg-slate-900/90 backdrop-blur-md border border-amber-500/40 text-amber-300 text-[11px] px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
-            <span>✨</span>
-            <span>Face the camera to wear your {items[items.length - 1]?.category || 'garment'} live</span>
+          <div className="studio-glass-strong border-amber-400/30 text-amber-200 text-[10px] font-medium px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+            <span>Face camera to align {items[items.length - 1]?.category.split('/')[0] || 'garment'}</span>
           </div>
         </div>
       )}
 
-      {/* AI Virtual Fit & Style Advisor Feedback */}
       {items.length > 0 && isTracking && (
-        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300 animate-fadeIn">
-          <div className="bg-slate-950/90 backdrop-blur-md border border-pink-500/40 text-white text-[11px] px-3.5 py-1.5 rounded-full shadow-2xl flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse" />
-            <span className="font-bold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
-              3D AI Fit:
+        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300">
+          <div className="studio-glass px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5 border-pink-400/25">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+            <span className="text-[10px] font-semibold bg-gradient-to-r from-pink-300 to-purple-300 bg-clip-text text-transparent">
+              {tryonEngine === 'neural-vton' ? 'Neural V-TON:' : '3D Fit:'}
             </span>
-            <span className="text-slate-200 truncate max-w-[260px]">
+            <span className="text-[10px] text-slate-200 truncate max-w-[220px]">
               {items[items.length - 1]?.category === 'sunglasses/eyeglasses'
-                ? 'Frames complement your face structure & eye contour'
+                ? 'Frames aligned to eye contour'
                 : items[items.length - 1]?.category === 'cap/hat/beanie'
-                ? 'Crown alignment snug above brow line'
+                ? 'Snug above brow line'
                 : items[items.length - 1]?.category?.includes('shirt') || items[items.length - 1]?.category === 't-shirt'
-                ? 'Shoulder drape & torso contour balanced'
+                ? 'Drape locked to shoulders'
                 : items[items.length - 1]?.category === 'watch'
-                ? 'Dial anchored cleanly to wrist movement'
-                : '3D Live Fit locked with real-time tracking'}
+                ? 'Anchored cleanly to wrist'
+                : 'Live real-time tracking'}
             </span>
           </div>
         </div>
       )}
 
-      {/* Quick Controls Bar (Top Floating) */}
-      <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-auto z-20">
-        <div className="flex items-center gap-1.5 bg-slate-950/75 backdrop-blur-md px-2 py-1 rounded-lg border border-slate-800/80 shadow-md">
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[11px] font-medium text-slate-200">LIVE</span>
-          <span className="text-[10px] text-slate-400 border-l border-slate-700/80 pl-1.5">
+      {/* Quick Controls Bar (Top Floating Studio HUD) */}
+      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-auto z-20 gap-2">
+        <div className="flex items-center gap-1.5 studio-glass px-2.5 py-1 rounded-xl shadow-lg">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+          <span className="text-[10px] font-bold tracking-wider text-white">LIVE</span>
+          <span className="text-[10px] text-slate-400 border-l border-white/10 pl-1.5 hidden sm:inline">
             {resolution}
           </span>
-          <span className="text-[10px] text-pink-400 border-l border-slate-700/80 pl-1.5 font-mono flex items-center gap-1">
-            <Activity className="w-2.5 h-2.5" />
-            {currentFps} FPS
+          <span className="text-[10px] text-pink-300 border-l border-white/10 pl-1.5 font-mono flex items-center gap-1">
+            <Activity className="w-2.5 h-2.5 text-pink-400" />
+            {currentFps}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-950/75 backdrop-blur-md p-1 rounded-lg border border-slate-800/80 shadow-md">
+        <div className="flex items-center gap-1 studio-glass p-1 rounded-xl shadow-lg">
           {/* Dual-Engine Mode Switcher Button */}
           <button
             onClick={toggleTryonEngine}
@@ -470,85 +469,75 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
                 ? 'Active: Decart Neural V-TON (Generative LiveKit). Click for 3D Mesh.'
                 : 'Active: On-Device 3D Mesh (Instant, 0ms). Click for Neural V-TON.'
             }
-            className={`px-2 py-1 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-all ${
+            className={`px-2 py-1 rounded-lg text-[10px] font-semibold flex items-center gap-1 transition-all ${
               tryonEngine === 'neural-vton'
-                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-sm ring-1 ring-purple-400/50'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/60'
+                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-sm ring-1 ring-white/25'
+                : 'bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 border border-white/10'
             }`}
           >
             {tryonEngine === 'neural-vton' ? (
               <>
-                <Sparkles className="w-3 h-3 text-pink-300 animate-pulse" />
+                <Sparkles className="w-3 h-3 text-pink-200 animate-pulse" />
                 <span>Neural V-TON</span>
               </>
             ) : (
               <>
-                <Cpu className="w-3 h-3 text-cyan-400" />
+                <Cpu className="w-3 h-3 text-cyan-300" />
                 <span>3D Mesh</span>
               </>
             )}
           </button>
 
           {neuralVtonStatus && tryonEngine === 'neural-vton' ? (
-            <span className="text-[10px] text-purple-400 font-medium px-1.5 flex items-center gap-1">
+            <span className="text-[9px] text-purple-300 font-medium px-1.5 hidden sm:flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-ping" />
               {neuralVtonStatus}
             </span>
-          ) : isTracking ? (
-            <span className="text-[10px] text-emerald-400 font-medium px-1.5 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {isAutoFraming ? '3D Center Stage' : '3D Live Wear'}
-            </span>
-          ) : items.length > 0 ? (
-            <span className="text-[10px] text-amber-400 font-medium px-1.5 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
-              Look at Camera
-            </span>
-          ) : (
+          ) : !isTracking && items.length === 0 ? (
             <span className="text-[9px] text-slate-400 px-1.5 font-medium hidden sm:inline">
               {modelStatus}
             </span>
-          )}
+          ) : null}
 
           <button
             onClick={toggleAutoFraming}
             title={isAutoFraming ? 'Disable Smart Auto-Framing' : 'Enable Smart Auto-Framing (Face Focus)'}
-            className={`p-1.5 rounded-md transition-colors ${
+            className={`p-1.5 rounded-lg transition-colors ${
               isAutoFraming
-                ? 'bg-pink-500/20 text-pink-400 border border-pink-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
             }`}
           >
             <Crosshair className="w-3.5 h-3.5" />
           </button>
 
           <button
-            onClick={handleTakeSnapshot}
-            title="Take Snapshot"
-            className="p-1.5 rounded-md bg-pink-600 hover:bg-pink-500 text-white shadow-sm transition-colors"
-          >
-            <Camera className="w-3.5 h-3.5" />
-          </button>
-
-          <button
             onClick={toggleMirror}
             title={isMirrored ? 'Disable Mirror' : 'Enable Mirror'}
-            className={`p-1.5 rounded-md transition-colors ${
+            className={`p-1.5 rounded-lg transition-colors ${
               isMirrored
-                ? 'bg-pink-500/20 text-pink-400 border border-pink-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
             }`}
           >
             <FlipHorizontal className="w-3.5 h-3.5" />
           </button>
 
           <button
+            onClick={handleTakeSnapshot}
+            title="Take Snapshot"
+            className="p-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white shadow-md shadow-pink-500/25 transition-all"
+          >
+            <Camera className="w-3.5 h-3.5" />
+          </button>
+
+          <button
             onClick={() => setShowSettings(!showSettings)}
             title="Camera Settings"
-            className={`p-1.5 rounded-md transition-colors ${
+            className={`p-1.5 rounded-lg transition-colors ${
               showSettings
-                ? 'bg-pink-500/20 text-pink-400 border border-pink-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
             }`}
           >
             <Settings2 className="w-3.5 h-3.5" />
@@ -558,7 +547,7 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
 
       {/* Dropdown Camera Settings Flyout */}
       {showSettings && (
-        <div className="absolute top-14 right-3 w-56 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-xl p-3 shadow-2xl z-30 text-xs space-y-3 pointer-events-auto">
+        <div className="absolute top-14 right-2.5 w-60 studio-glass-strong rounded-2xl p-3.5 shadow-2xl z-30 text-xs space-y-3 pointer-events-auto">
           <div>
             <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
               Camera Device
@@ -566,7 +555,7 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
             <select
               value={selectedDeviceId}
               onChange={(e) => setSelectedDevice(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-slate-200 text-xs focus:outline-none focus:border-pink-500"
+              className="w-full bg-black/50 border border-white/10 rounded-xl p-1.5 text-slate-200 text-xs focus:outline-none focus:border-pink-500"
             >
               {availableDevices.map((dev) => (
                 <option key={dev.deviceId} value={dev.deviceId}>
@@ -578,18 +567,18 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
 
           <div>
             <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-              Smart Auto-Framing (Center Stage)
+              Smart Auto-Framing
             </label>
             <button
               onClick={toggleAutoFraming}
-              className={`w-full py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center justify-center gap-2 ${
+              className={`w-full py-1.5 rounded-xl text-xs font-medium border transition-colors flex items-center justify-center gap-2 ${
                 isAutoFraming
-                  ? 'bg-pink-500/20 border-pink-500/40 text-pink-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
+                  ? 'bg-pink-500/20 border-pink-500/40 text-pink-200'
+                  : 'bg-black/40 border-white/10 text-slate-400'
               }`}
             >
               <Crosshair className="w-3 h-3" />
-              <span>{isAutoFraming ? 'Enabled (Auto Pan & Zoom)' : 'Disabled (Full Frame)'}</span>
+              <span>{isAutoFraming ? 'Center Stage On' : 'Full Frame'}</span>
             </button>
           </div>
 
@@ -600,10 +589,10 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 onClick={() => setTryonEngine('on-device')}
-                className={`py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 border transition-all ${
+                className={`py-1.5 px-2 rounded-xl text-[11px] font-medium flex items-center justify-center gap-1.5 border transition-all ${
                   tryonEngine === 'on-device'
-                    ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
-                    : 'bg-slate-950 border-slate-800 text-slate-400'
+                    ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200'
+                    : 'bg-black/40 border-white/10 text-slate-400'
                 }`}
               >
                 <Cpu className="w-3 h-3" />
@@ -611,10 +600,10 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
               </button>
               <button
                 onClick={() => setTryonEngine('neural-vton')}
-                className={`py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 border transition-all ${
+                className={`py-1.5 px-2 rounded-xl text-[11px] font-medium flex items-center justify-center gap-1.5 border transition-all ${
                   tryonEngine === 'neural-vton'
-                    ? 'bg-purple-500/20 border-purple-500/50 text-purple-300 shadow-sm'
-                    : 'bg-slate-950 border-slate-800 text-slate-400'
+                    ? 'bg-purple-500/20 border-purple-500/50 text-purple-200 shadow-sm'
+                    : 'bg-black/40 border-white/10 text-slate-400'
                 }`}
               >
                 <Sparkles className="w-3 h-3 text-pink-400" />
@@ -632,10 +621,10 @@ export const CameraViewport: React.FC<CameraViewportProps> = ({ children }) => {
                 <button
                   key={tier}
                   onClick={() => setPerfTier(tier)}
-                  className={`py-1 text-[11px] rounded font-medium capitalize transition-all ${
+                  className={`py-1 text-[11px] rounded-lg font-medium capitalize transition-all ${
                     perfTier === tier
-                      ? 'bg-pink-600 text-white shadow-sm'
-                      : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                      ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-sm'
+                      : 'bg-black/40 text-slate-400 hover:text-slate-200 border border-white/10'
                   }`}
                 >
                   {tier}
